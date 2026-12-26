@@ -1,0 +1,12 @@
+target/
+.idea/
+*.iml
+
+# Never in a public repository
+.env*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+.claude/settings.local.json

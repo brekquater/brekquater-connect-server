@@ -1,0 +1,64 @@
+# brekquater-connect-server
+
+Checks access tokens the same way in every Brekquater backend, and gets tokens for calls between backends. The part
+for web and Android apps is [brekquater-connect-client](https://github.com/brekquater/brekquater-connect-client).
+
+| Folder | What |
+|---|---|
+| `contract/` | The rules, with a test token for each. Any language can be checked against them |
+| `java/` | `brekquater-connect-spring-boot-starter`, for Java and Kotlin on Spring Boot 4 |
+
+A Go backend would get its own folder and has to pass the same cases.
+
+## Use it
+
+```yaml
+brekquater:
+  connect:
+    issuers:
+      people:
+        uri: https://id.example.com/realms/apps
+        audience: orders-api
+    public-paths: /v1/status
+```
+
+That is enough: every other path needs a valid token. With its own rules, an application writes
+
+```java
+@Bean
+SecurityFilterChain api(HttpSecurity http, Connect connect) throws Exception {
+    connect.secure(http);
+    return http.authorizeHttpRequests(requests -> requests
+            .requestMatchers("/v1/admin/**").hasAuthority("SCOPE_admin")
+            .anyRequest().authenticated()).build();
+}
+```
+
+An application that signs its own tokens declares a `TrustedIssuer` bean. Several issuers
+work side by side.
+
+To call another API with this application's own token:
+
+```yaml
+brekquater:
+  connect:
+    client:
+      token-uri: https://id.example.com/realms/apps/protocol/openid-connect/token
+      id: orders
+      secret: ${CONNECT_CLIENT_SECRET}
+      calls: https://api.example.com/v1
+```
+
+```java
+RestClient api = RestClient.builder().requestInterceptor(serviceTokens).build();
+```
+
+Only addresses under `calls` ever receive the token.
+
+## Build
+
+`cd java && ./mvnw clean verify`, with JDK 21 or newer.
+
+## Licence
+
+Apache-2.0. See [LICENSE](LICENSE).
