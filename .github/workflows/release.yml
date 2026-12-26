@@ -36,7 +36,7 @@ jobs:
           server-password-env-var: CENTRAL_PASSWORD
       - name: Check that the tag matches the version
         run: |
-          version="$(./mvnw --batch-mode --quiet org.apache.maven.plugins:maven-help-plugin:3.5.2:evaluate -Dexpression=project.version -DforceStdout)"
+          version="$(./mvnw --batch-mode --quiet org.apache.maven.plugins:maven-help-plugin:3.6.0:evaluate -Dexpression=project.version -DforceStdout)"
           test "$GITHUB_REF_NAME" = "v$version"
       - run: ./mvnw --batch-mode --no-transfer-progress -Prelease deploy
         env:
