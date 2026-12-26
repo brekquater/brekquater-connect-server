@@ -63,6 +63,15 @@ RestClient api = RestClient.builder().requestInterceptor(serviceTokens).build();
 
 Only addresses under `calls` ever receive the token.
 
+## Contributions
+
+We do not accept contributions here, so pull requests from others are closed. You are welcome to fork this repository and
+build your own packages from it, under the terms of the licence. Please publish them under your own name, not `com.brekquater`.
+
+## Security
+
+Please report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes, and never in a public issue.
+
 ## Build
 
 `cd java && ./mvnw clean verify`, with JDK 21 or newer.
