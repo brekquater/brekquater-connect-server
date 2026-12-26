@@ -29,4 +29,5 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      - run: ./mvnw --batch-mode --no-transfer-progress verify
+      # With what a release adds, except the signature, so a release does not fail for the first time on its tag.
+      - run: ./mvnw --batch-mode --no-transfer-progress -Prelease -Dgpg.skip verify

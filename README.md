@@ -12,6 +12,14 @@ A Go backend would get its own folder and has to pass the same cases.
 
 ## Use it
 
+```xml
+<dependency>
+  <groupId>com.brekquater</groupId>
+  <artifactId>brekquater-connect-spring-boot-starter</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
 ```yaml
 brekquater:
   connect:
@@ -58,6 +66,13 @@ Only addresses under `calls` ever receive the token.
 ## Build
 
 `cd java && ./mvnw clean verify`, with JDK 21 or newer.
+
+## Release
+
+1. Raise `<version>` in `java/pom.xml` and in this file, in a pull request.
+2. After the merge, push the tag `v<version>` on `master`. The Release workflow uploads it, signed.
+3. Press Publish on [central.sonatype.com](https://central.sonatype.com/publishing). A published version cannot be
+   changed any more.
 
 ## Licence
 
