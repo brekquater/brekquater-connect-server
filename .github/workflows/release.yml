@@ -1,0 +1,46 @@
+name: Release
+
+# A tag such as v0.2.0 sends that version, signed, to Maven Central. Nobody can use it until a maintainer presses
+# Publish on central.sonatype.com. The secrets are in the "release" environment, which only v* tags can use.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload to Maven Central for approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache: nothing from earlier builds can slip into a release.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          server-id: central
+          server-username-env-var: CENTRAL_USERNAME
+          server-password-env-var: CENTRAL_PASSWORD
+      - name: Check that the tag matches the version
+        run: |
+          version="$(./mvnw --batch-mode --quiet org.apache.maven.plugins:maven-help-plugin:3.5.2:evaluate -Dexpression=project.version -DforceStdout)"
+          test "$GITHUB_REF_NAME" = "v$version"
+      - run: ./mvnw --batch-mode --no-transfer-progress -Prelease deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
